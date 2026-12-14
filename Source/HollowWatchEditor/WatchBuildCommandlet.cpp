@@ -27,6 +27,7 @@
 #include "Kismet2/KismetEditorUtilities.h"
 #include "Misc/PackageName.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
+#include "NavigationPath.h"
 #include "NavigationSystem.h"
 #include "Sound/SoundBase.h"
 #include "UObject/SavePackage.h"
@@ -314,9 +315,24 @@ namespace
         Builder->Build(World, Volume);
         Volume->GetBrushComponent()->BuildSimpleBrushCollision();
         Volume->GetBrushComponent()->UpdateBounds();
-        if (UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
+        UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+        if (!Nav)
         {
-            Nav->OnNavigationBoundsUpdated(Volume);
+            UE_LOG(LogTemp, Error, TEXT("The courtyard has no navigation system."));
+            return false;
+        }
+        Nav->OnNavigationBoundsUpdated(Volume);
+        // The commandlet saves the map before the editor's next tick.
+        Nav->RemoveNavigationBuildLock(ENavigationBuildLock::AsyncLoadLock, UNavigationSystemV1::ELockRemovalRebuildAction::NoRebuild);
+        Nav->Tick(0.0f);
+        Nav->Build();
+
+        const UNavigationPath* Path = UNavigationSystemV1::FindPathToLocationSynchronously(
+            World, FVector(-1130, 0, 94), FVector(440, -300, 94));
+        if (!Path || !Path->IsValid() || Path->IsPartial())
+        {
+            UE_LOG(LogTemp, Error, TEXT("Could not build a complete route across the courtyard."));
+            return false;
         }
         return UEditorLoadingAndSavingUtils::SaveMap(World, LevelPath);
     }
