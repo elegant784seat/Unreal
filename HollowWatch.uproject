@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Category": "Games",
+  "Description": "A third-person magic survival arena.",
+  "Modules": [
+    { "Name": "HollowWatch", "Type": "Runtime", "LoadingPhase": "Default" },
+    { "Name": "HollowWatchEditor", "Type": "Editor", "LoadingPhase": "Default" }
+  ],
+  "Plugins": [
+    { "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"] }
+  ]
+}
